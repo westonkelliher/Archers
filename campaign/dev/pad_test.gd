@@ -71,6 +71,14 @@ func _run():
 	for i in 3: await physics_frame
 	_check(_arrows(main) == 2, "releasing R fires (n=%d)" % _arrows(main))
 
+	var before := _arrows(main)
+	_btn(0, JOY_BUTTON_A, true)
+	for i in 2: await physics_frame
+	_btn(0, JOY_BUTTON_A, false)
+	for i in 40: await physics_frame
+	_check(_arrows(main) == before + 1, "a quick tap of A fires one shot (n=%d)" % (_arrows(main) - before))
+	_check(not p.get_node("Bow").is_pulling, "bow is released after the tap shot")
+
 	# upgrade menu
 	_axis(3, JOY_AXIS_LEFT_Y, 0.0)
 	q.randomizeUpgradeOptions()

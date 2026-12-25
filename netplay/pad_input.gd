@@ -5,7 +5,7 @@ extends Node
 #   Start / A ........ join
 #   Control stick .... move (D-pad too)
 #   C-stick .......... aim + draw the bow; let go to fire
-#   R / Z / A (hold) . draw in the direction you face; let go to fire
+#   R / Z / A ........ draw in the direction you face; let go to fire (a tap = quick shot)
 #   upgrade phase .... stick up/down to choose, A to pick
 # Event-driven (no polling of connected devices) so tests can inject
 # InputEventJoypad* and so hot-plugging needs no bookkeeping.
@@ -167,8 +167,11 @@ func _tick(pad: Pad, delta: float):
 			pad.sent_aim = pad.aim
 			var v := -pad.aim * AIM_MAG # protocol vector is the pull-back; shot goes opposite
 			message.emit(pad.cid, "bow:%f,%f" % [v.x, v.y])
-	else:
-		_release(pad)
+	elif pad.pulling:
+		# A quick tap still shoots: hold the draw until the bow can fire, then let go.
+		var bow = player.get_node("Bow") if player != null else null
+		if bow == null or not bow.is_pulling or bow.charge_amount > 0:
+			_release(pad)
 
 func _send_move(pad: Pad, mv: Vector2, delta: float):
 	pad.resend_t += delta

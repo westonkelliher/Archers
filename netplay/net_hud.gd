@@ -21,7 +21,7 @@ func _ready():
 	hint_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hint_box)
 	var hint := Label.new()
-	hint.text = "Keyboard  WASD: move    hold LMB + drag back: draw bow    release: fire\nGameCube  Start: join    stick: move    C-stick: aim + draw    let go: fire    (or hold R / A)"
+	hint.text = "Keyboard  WASD: move    hold LMB + drag back: draw bow    release: fire\nGameCube  Start: join    stick: move    C-stick: aim + draw    let go: fire    A / R / Z: shoot where you face (hold to charge)"
 	hint.add_theme_font_size_override("font_size", 15)
 	hint.add_theme_color_override("font_color", NetTheme.TEXT_MAIN)
 	hint_box.add_child(hint)
