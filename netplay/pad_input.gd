@@ -37,7 +37,6 @@ class Pad:
 	var menu_latch := false
 	var draw_block := false # draw buttons must be re-pressed after a menu pick
 	var sel := 0
-	var last_hp := -1.0
 
 	func axis(a: int) -> float:
 		return axes.get(a, 0.0)
@@ -170,12 +169,6 @@ func _tick(pad: Pad, delta: float):
 			message.emit(pad.cid, "bow:%f,%f" % [v.x, v.y])
 	else:
 		_release(pad)
-
-	if player != null:
-		var hp: float = player.get_node("Healthbar").value
-		if pad.last_hp >= 0.0 and hp < pad.last_hp:
-			Input.start_joy_vibration(pad.dev, 0.5, 0.8, 0.18)
-		pad.last_hp = hp
 
 func _send_move(pad: Pad, mv: Vector2, delta: float):
 	pad.resend_t += delta
