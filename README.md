@@ -4,7 +4,7 @@
 - `./play.sh` — then pick **Versus** or **Co-op Campaign**.
 - GameCube adapter: set its switch to **Wii U / Switch**, plug in, press **Start** to join.
   - First time on a machine: `tools/setup-gamecube.sh`.
-  - Stick: move. C-stick: aim + draw, let go to fire (or hold R / Z / A). Upgrades: stick up/down, A.
+  - Stick: move. C-stick: pull back to draw (arrow flies the opposite way), let go to fire (or hold R / Z / A). Upgrades: stick up/down, A.
 - Campaign: 12 stages, 3 bosses, 1-4+ players. Stand on a fallen friend's grave to revive them.
 
 

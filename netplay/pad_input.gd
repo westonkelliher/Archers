@@ -4,7 +4,7 @@ extends Node
 # own joypad), but works with any pad Godot/SDL can see.
 #   Start / A ........ join
 #   Control stick .... move (D-pad too)
-#   C-stick .......... aim + draw the bow; let go to fire
+#   C-stick .......... pull back to draw (shot goes the opposite way); let go to fire
 #   R / Z / A ........ draw in the direction you face; let go to fire (a tap = quick shot)
 #   upgrade phase .... stick up/down to choose, A to pick
 # Event-driven (no polling of connected devices) so tests can inject
@@ -155,7 +155,7 @@ func _tick(pad: Pad, delta: float):
 	var r := right.length()
 	if r > AIM_ON:
 		pad.stick_pull = true
-		pad.aim = right / r
+		pad.aim = -right / r # pull the stick back like a bowstring; the shot goes the other way
 	elif r < AIM_OFF:
 		pad.stick_pull = false
 	if not pad.stick_pull and draw_held and mv != Vector2.ZERO:

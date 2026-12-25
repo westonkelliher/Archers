@@ -55,10 +55,10 @@ func _run():
 	for i in 3: await physics_frame
 	_check(p.velocity_move.length() < 1, "resting stick inside deadzone stops the player")
 
-	_axis(0, JOY_AXIS_RIGHT_Y, -0.75) # C-stick up -> shoot up
+	_axis(0, JOY_AXIS_RIGHT_Y, 0.75) # C-stick pulled down -> shoot up
 	for i in 60: await physics_frame
 	_check(p.get_node("Bow").is_pulling, "C-stick draws the bow")
-	_check(absf(angle_difference(p.get_node("Bow").rotation, -PI / 2)) < 0.05, "bow points where the C-stick points")
+	_check(absf(angle_difference(p.get_node("Bow").rotation, -PI / 2)) < 0.05, "bow points opposite the C-stick")
 	_axis(0, JOY_AXIS_RIGHT_Y, 0.0)
 	for i in 3: await physics_frame
 	_check(_arrows(main) == 1, "releasing the C-stick fires (n=%d)" % _arrows(main))
