@@ -54,6 +54,9 @@ func _ready():
 	randomize()
 	vpSize = get_viewport().get_visible_rect().size # game units (1920x1080), not window pixels
 	Autoloader.mainScene = self
+	mainTheme = Autoloader.music(mainTheme)
+	battleTheme = Autoloader.music(battleTheme)
+	jaunt = Autoloader.music(jaunt)
 	musicManager(mainTheme)
 	$BarrelTimer.wait_time = barrelWaitTime
 	#createButton("Free for All", settingsButtonHandler)

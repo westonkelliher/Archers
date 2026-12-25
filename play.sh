@@ -9,7 +9,7 @@ if [ "$1" = "--sdl" ]; then
   export SDL_JOYSTICK_HIDAPI=1 SDL_JOYSTICK_HIDAPI_GAMECUBE=1
 else
   export SDL_JOYSTICK_HIDAPI_GAMECUBE=0
-  if ! pgrep -x wii-u-gc-adapter >/dev/null; then
+  if ! pgrep -f tools/bin/wii-u-gc-adapter >/dev/null; then
     tools/bin/wii-u-gc-adapter >/tmp/archers-gc-adapter.log 2>&1 &
     trap "kill $! 2>/dev/null" EXIT
   fi

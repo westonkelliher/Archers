@@ -5,6 +5,27 @@ var buttonRef = null
 var net_mode = "local" # local | host | client
 var net_room = ""
 var game_mode = "versus" # versus | campaign (campaign is local co-op, see campaign/)
+var music_mode = "original" # or the name of a remix set: a folder in audio/ (lobby toggle)
+const MUSIC_SETS := ["hardcore", "dancehall"]
+
+func music_modes() -> Array:
+	var modes := ["original"]
+	for m in MUSIC_SETS:
+		if ResourceLoader.exists("res://audio/%s/Mage Arena.ogg" % m):
+			modes.append(m)
+	return modes
+
+# The current remix of a music stream, if a remix set is selected and has it.
+func music(original: AudioStream) -> AudioStream:
+	if music_mode == "original":
+		return original
+	var path: String = "res://audio/%s/%s" % [music_mode, original.resource_path.get_file()]
+	if not ResourceLoader.exists(path):
+		return original
+	var remix: AudioStream = load(path)
+	if "loop" in remix and "loop" in original:
+		remix.loop = original.loop
+	return remix
 var font = preload("res://fonts/mainFont.ttf")
 var barrelDespawning = false
 

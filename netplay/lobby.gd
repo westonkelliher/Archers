@@ -3,6 +3,8 @@ extends Control
 # Navigable with a gamepad (stick or D-pad + A); lists detected controllers.
 # On web, ?room=CODE prefills the room so an invite link is one click to join.
 
+const SETTINGS_PATH := "user://settings.cfg"
+
 var room_edit: LineEdit
 var pads_label: Label
 
@@ -12,12 +14,14 @@ func _ready():
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
+	# Centered by a container, not by coordinates, so it is right at any window size.
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
 	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER)
 	box.custom_minimum_size = Vector2(420, 0)
-	box.position = Vector2(750, 250)
 	box.add_theme_constant_override("separation", 16)
-	add_child(box)
+	center.add_child(box)
 
 	var title := Label.new()
 	title.text = "ARCHERS"
@@ -49,6 +53,20 @@ func _ready():
 	var join_btn := _button(box, "Join Online")
 	join_btn.pressed.connect(func(): _start("client"))
 
+	var modes: Array = Autoloader.music_modes()
+	if modes.size() > 1:
+		var cfg := ConfigFile.new()
+		if cfg.load(SETTINGS_PATH) == OK:
+			var saved: String = cfg.get_value("audio", "music_mode", "original")
+			Autoloader.music_mode = saved if saved in modes else "original"
+		var music_btn := _button(box, _music_text())
+		music_btn.pressed.connect(func():
+			Autoloader.music_mode = modes[(modes.find(Autoloader.music_mode) + 1) % modes.size()]
+			music_btn.text = _music_text()
+			var save := ConfigFile.new()
+			save.set_value("audio", "music_mode", Autoloader.music_mode)
+			save.save(SETTINGS_PATH))
+
 	pads_label = Label.new()
 	pads_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pads_label.add_theme_color_override("font_color", NetTheme.TEXT_DIM)
@@ -61,6 +79,9 @@ func _ready():
 	if params.has("room"):
 		room_edit.text = params["room"]
 		join_btn.grab_focus()
+
+func _music_text() -> String:
+	return "Music:  " + Autoloader.music_mode.capitalize()
 
 func _refresh_pads():
 	var ids := Input.get_connected_joypads()

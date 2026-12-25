@@ -38,7 +38,6 @@ func _ready():
 	style.set_border_width_all(2)
 	style.set_content_margin_all(18)
 	_panel.add_theme_stylebox_override("panel", style)
-	_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_panel.position = Vector2(660, 780)
 	_panel.custom_minimum_size = Vector2(600, 0)
 	_panel.visible = false
