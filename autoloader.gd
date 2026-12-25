@@ -7,6 +7,7 @@ var net_room = ""
 var game_mode = "versus" # versus | campaign (campaign is local co-op, see campaign/)
 var music_mode = "original" # or the name of a remix set: a folder in audio/ (lobby toggle)
 const MUSIC_SETS := ["hardcore", "dancehall"]
+const MUSIC_GAIN_DB := {"hardcore": -6.0} # that set is mastered ~10 LU hotter; keep sfx audible
 
 func music_modes() -> Array:
 	var modes := ["original"]

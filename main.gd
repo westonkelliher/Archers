@@ -57,6 +57,7 @@ func _ready():
 	mainTheme = Autoloader.music(mainTheme)
 	battleTheme = Autoloader.music(battleTheme)
 	jaunt = Autoloader.music(jaunt)
+	$MusicPlayer.volume_db = Autoloader.MUSIC_GAIN_DB.get(Autoloader.music_mode, 0.0)
 	musicManager(mainTheme)
 	$BarrelTimer.wait_time = barrelWaitTime
 	#createButton("Free for All", settingsButtonHandler)
