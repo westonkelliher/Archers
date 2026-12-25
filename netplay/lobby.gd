@@ -1,8 +1,10 @@
 extends Control
-# Landing screen: pick Play Local / Host Online / Join Online.
+# Landing screen: Versus / Co-op Campaign (local) or Host / Join Online.
+# Navigable with a gamepad (stick or D-pad + A); lists detected controllers.
 # On web, ?room=CODE prefills the room so an invite link is one click to join.
 
 var room_edit: LineEdit
+var pads_label: Label
 
 func _ready():
 	var bg := ColorRect.new()
@@ -13,7 +15,7 @@ func _ready():
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_CENTER)
 	box.custom_minimum_size = Vector2(420, 0)
-	box.position = Vector2(750, 340)
+	box.position = Vector2(750, 250)
 	box.add_theme_constant_override("separation", 16)
 	add_child(box)
 
@@ -24,8 +26,10 @@ func _ready():
 	title.add_theme_color_override("font_color", NetTheme.TEXT_ACCENT)
 	box.add_child(title)
 
-	var local_btn := _button(box, "Play Local")
+	var local_btn := _button(box, "Versus  (local)")
 	local_btn.pressed.connect(func(): _start("local"))
+	var camp_btn := _button(box, "Co-op Campaign  (local)")
+	camp_btn.pressed.connect(func(): _start("local", "campaign"))
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -45,10 +49,28 @@ func _ready():
 	var join_btn := _button(box, "Join Online")
 	join_btn.pressed.connect(func(): _start("client"))
 
+	pads_label = Label.new()
+	pads_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pads_label.add_theme_color_override("font_color", NetTheme.TEXT_DIM)
+	box.add_child(pads_label)
+	Input.joy_connection_changed.connect(func(_d, _c): _refresh_pads())
+	_refresh_pads()
+
+	local_btn.grab_focus()
 	var params := _url_params()
 	if params.has("room"):
 		room_edit.text = params["room"]
 		join_btn.grab_focus()
+
+func _refresh_pads():
+	var ids := Input.get_connected_joypads()
+	if ids.is_empty():
+		pads_label.text = "No controllers detected - keyboard + mouse only"
+		return
+	var lines := ["Controllers (%d) - stick + A to pick a mode" % ids.size()]
+	for id in ids:
+		lines.append("%d: %s" % [id + 1, Input.get_joy_name(id)])
+	pads_label.text = "\n".join(lines)
 
 func _button(parent: Node, text: String) -> Button:
 	var b := Button.new()
@@ -58,8 +80,9 @@ func _button(parent: Node, text: String) -> Button:
 	parent.add_child(b)
 	return b
 
-func _start(mode: String):
+func _start(mode: String, game_mode := "versus"):
 	Autoloader.net_mode = mode
+	Autoloader.game_mode = game_mode
 	var room := room_edit.text.strip_edges().to_lower()
 	Autoloader.net_room = room if room != "" else "arena"
 	get_tree().change_scene_to_file("res://main.tscn")

@@ -11,14 +11,23 @@ var _status: Label
 
 func _ready():
 	layer = 50
+	var hint_box := PanelContainer.new()
+	var hint_style := StyleBoxFlat.new()
+	hint_style.bg_color = NetTheme.HINT_BG
+	hint_style.set_corner_radius_all(6)
+	hint_style.set_content_margin_all(6)
+	hint_box.add_theme_stylebox_override("panel", hint_style)
+	hint_box.position = Vector2(10, 6)
+	hint_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hint_box)
 	var hint := Label.new()
-	hint.text = "WASD: move    hold LMB + drag back: draw bow    release: fire"
-	hint.position = Vector2(16, 8)
-	hint.add_theme_color_override("font_color", NetTheme.TEXT_DIM)
-	add_child(hint)
+	hint.text = "Keyboard  WASD: move    hold LMB + drag back: draw bow    release: fire\nGameCube  Start: join    stick: move    C-stick: aim + draw    let go: fire    (or hold R / A)"
+	hint.add_theme_font_size_override("font_size", 15)
+	hint.add_theme_color_override("font_color", NetTheme.TEXT_MAIN)
+	hint_box.add_child(hint)
 
 	_status = Label.new()
-	_status.position = Vector2(16, 36)
+	_status.position = Vector2(16, 64)
 	_status.add_theme_color_override("font_color", NetTheme.TEXT_ACCENT)
 	add_child(_status)
 

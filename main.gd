@@ -28,6 +28,7 @@ var pvpOn =false
 var roundNumber = 1
 
 var menuElemPos = null
+var campaign = null # co-op campaign director (campaign/campaign.gd), when in that mode
 var vpSize
 
 #Music
@@ -51,7 +52,7 @@ var jaunt = preload("res://audio/VictoryJaunt.ogg")
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	randomize()
-	vpSize = get_viewport().size
+	vpSize = get_viewport().get_visible_rect().size # game units (1920x1080), not window pixels
 	Autoloader.mainScene = self
 	musicManager(mainTheme)
 	$BarrelTimer.wait_time = barrelWaitTime
@@ -60,12 +61,16 @@ func _ready():
 		# Spectator shell: sim stays off, netplay puppets render host snapshots.
 		set_process(false)
 		$Barrel.queue_free() # host serializes its own copy of the menu barrel
+	elif Autoloader.game_mode == "campaign":
+		campaign = preload("res://campaign/campaign.gd").new()
+		campaign.name = "Campaign"
+		add_child(campaign)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
 	self.delta = delta
-	if Input.is_action_pressed("multiplayer") and not multiplayerStarted:
+	if Input.is_action_pressed("multiplayer") and not multiplayerStarted and campaign == null:
 		multiplayerSetup()
 	#if not $MusicPlayer.is_playing():
 		#$MusicPlayer.play()
@@ -89,7 +94,7 @@ func _on_game_nite_controlpads_message_received(client, message):
 			$Controlpads.send_message(client, "state:joining")
 		return
 	if client in playersAll:
-		if multiplayerStarted and client not in players:
+		if multiplayerStarted and client not in players and campaign == null:
 			return
 		playersAll[client].handle_controlpad_input(message)
 		if playersAll[client].unspawned:
@@ -97,7 +102,9 @@ func _on_game_nite_controlpads_message_received(client, message):
 			players[client] = playersAll[client]
 			players[client].global_position = Vector2(400, 400)
 			buttonTextHandler()
-	elif not multiplayerStarted:
+			if campaign != null:
+				campaign.on_player_joined(players[client])
+	elif not multiplayerStarted or campaign != null: # campaign allows drop-in
 		new_player(client)
 		if debugEquipment:
 			setDebugEquipment(client)
@@ -133,6 +140,8 @@ func new_player(client):
 	send_state_message(players[client])
 	randomize()
 	buttonTextHandler()
+	if campaign != null:
+		campaign.on_player_joined(new_player)
 
 var names = [
 	"Theon", "Sansa", "Jon", "Reek", "Arya", "Tyrion",
@@ -198,7 +207,7 @@ func multiplayerSetup():
 
 func placeEvenly():
 	var angle_increment = 360 / len(players.values())
-	var viewport_size = get_viewport().size
+	var viewport_size = get_viewport().get_visible_rect().size
 	var level_radius = min(viewport_size.x, viewport_size.y) * 0.4  # Choose a suitable radius based on viewport size
 	var center = Vector2(viewport_size / 2)
 	
@@ -218,7 +227,9 @@ func placeEvenly():
 
 #This is almost certainly bad code
 func winCheck():
-	if pvpOn:
+	if campaign != null:
+		campaign.on_player_down()
+	elif pvpOn:
 		var aliveCount = 0
 		var winningPlayer = null
 		for player in players:
@@ -387,6 +398,9 @@ func _on_multiplayer_button_body_entered(body):
 		return
 	var numPlayers = len(players.values())
 	body.hitButton()
+	if campaign != null:
+		campaign.on_start_button(body.originPlayer)
+		return
 	if body.originPlayer not in readiedPlayers:
 		readiedPlayers.append(body.originPlayer)
 		if len(players.values()) == 1:

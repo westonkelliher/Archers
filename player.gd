@@ -151,6 +151,8 @@ func handle_controlpad_input(message: String):
 			notTaught()
 	
 	elif parts[0] == "upgrade":
+		if equipment_upgrades.get(parts[1], "nothing") == "nothing":
+			return # that line is already maxed out
 		if self.upgradePoints > 0:
 			upgradeHandler(parts[1])
 			self.upgradePoints -= 1
@@ -253,6 +255,8 @@ func notTaught():
 func _on_area_2d_body_entered(body):
 	if !(body is Arrow):
 		return
+	if Autoloader.game_mode == "campaign" and not str(body.originPlayer).begins_with("enemy"):
+		return # co-op: no friendly fire
 	if body.originPlayer != self.playerID and not invulnerable:
 		playerDamaged(body.damage)
 		body.hitPlayer(self)

@@ -4,6 +4,7 @@ var buttonRef = null
 # netplay (see ARCHITECTURE.md): set by netplay/lobby.gd before main.tscn loads
 var net_mode = "local" # local | host | client
 var net_room = ""
+var game_mode = "versus" # versus | campaign (campaign is local co-op, see campaign/)
 var font = preload("res://fonts/mainFont.ttf")
 var barrelDespawning = false
 

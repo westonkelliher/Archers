@@ -4,7 +4,7 @@ extends Node
 #   signal message_received(client, message)
 #   func send_message(client, message)
 # Modes (Autoloader.net_mode):
-#   local  - keyboard/mouse feeds the local sim directly
+#   local  - keyboard/mouse + gamepads (pad_input.gd) feed the local sim directly
 #   host   - local sim + relay: remote inputs in, snapshots out (20Hz)
 #   client - no sim; inputs go to the relay, snapshots drive puppets
 
@@ -16,6 +16,8 @@ const SNAP_INTERVAL := 0.05
 var mode := "local"
 var hud: CanvasLayer
 var local_input: Node
+var pad_input: Node
+var pad_hud: CanvasLayer
 var relay: Node = null
 var puppets: Node = null
 var _snap_accum := 0.0
@@ -31,6 +33,15 @@ func _ready():
 	hud.name = "NetHud"
 	add_child(hud)
 	hud.send.connect(_on_local_message)
+
+	pad_input = preload("res://netplay/pad_input.gd").new()
+	pad_input.name = "PadInput"
+	add_child(pad_input)
+	pad_input.message.connect(_on_pad_message)
+	pad_hud = preload("res://netplay/pad_hud.gd").new()
+	pad_hud.name = "PadHud"
+	pad_hud.pad_input = pad_input
+	add_child(pad_hud)
 
 	if mode != "local":
 		relay = preload("res://netplay/relay.gd").new()
@@ -62,6 +73,16 @@ func _on_local_message(msg: String):
 		relay.send_input(msg)
 	else:
 		message_received.emit(KBM_ID, msg)
+		if msg.begins_with("upgrade:"):
+			message_received.emit(KBM_ID, "state-request") # refresh the upgrade panel
+
+# Gamepads: each pad is its own local player ("pad-N"). As an online client
+# there is one player per connection, so pads all drive that one player.
+func _on_pad_message(cid: String, msg: String):
+	if mode == "client":
+		relay.send_input(msg)
+	else:
+		message_received.emit(cid, msg)
 
 func send_message(client: String, msg: String):
 	if client == KBM_ID:

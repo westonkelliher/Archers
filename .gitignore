@@ -3,3 +3,4 @@
 *.import
 build/*
 *.uid
+tools/bin/
