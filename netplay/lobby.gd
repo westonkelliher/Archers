@@ -80,6 +80,15 @@ func _ready():
 		room_edit.text = params["room"]
 		join_btn.grab_focus()
 
+# Godot's default ui_accept has no gamepad button, so A / Start press the focused button here.
+func _input(event):
+	if event is InputEventJoypadButton and event.pressed \
+			and (event.button_index == JOY_BUTTON_A or event.button_index == JOY_BUTTON_START):
+		var focused := get_viewport().gui_get_focus_owner()
+		if focused is Button:
+			get_viewport().set_input_as_handled()
+			focused.pressed.emit()
+
 func _music_text() -> String:
 	return "Music:  " + Autoloader.music_mode.capitalize()
 
